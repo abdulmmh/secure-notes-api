@@ -3,6 +3,8 @@ import express from 'express';
 import cors from 'cors';
 import mongoose from 'mongoose';
 import authRoutes from './routes/auth.js';
+import noteRoutes from './routes/notes.js';
+import userRuotes from './routes/users.js';
 
 const app = express();
 
@@ -14,6 +16,8 @@ app.get('/', (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/notes', noteRoutes);
+app.use('/api/users', userRuotes);
 
 const PORT = process.env.PORT || 5000;
 
