@@ -31,7 +31,7 @@ router.get('/', async (req, res) => {
     ]);
 
     res.json({ data: notes, page, limit, total, totalPages: Math.ceil(total / limit) });
-  } catch {
+  } catch (err) {
     res.status(500).json({ message: 'Server error' });
   }
 });
@@ -50,7 +50,7 @@ router.get('/:id', async (req, res) => {
       return res.status(404).json({ message: 'Note not found' });
     }
     res.json(note);
-  } catch {
+  } catch (err) {
     res.status(500).json({ message: 'Server error' });
   }
 });
@@ -81,7 +81,7 @@ router.put('/:id', async (req, res) => {
     );
     if (!note) return res.status(404).json({ message: 'Note not found' });
     res.json(note);
-  } catch {
+  } catch (err) {
     res.status(500).json({ message: 'Server error' });
   }
 });
@@ -95,7 +95,7 @@ router.delete('/:id', async (req, res) => {
     const note = await Note.findOneAndDelete({ _id: req.params.id, owner: req.user._id });
     if (!note) return res.status(404).json({ message: 'Note not found' });
     res.json({ message: 'Note deleted' });
-  } catch {
+  } catch (err) {
     res.status(500).json({ message: 'Server error' });
   }
 });

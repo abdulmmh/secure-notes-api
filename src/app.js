@@ -6,13 +6,17 @@ import authRoutes from './routes/auth.js';
 import noteRoutes from './routes/notes.js';
 import userRuotes from './routes/users.js';
 import postRoutes from './routes/posts.js';
-
+import { notFound, errorHandler } from './middleware/errorHandler.js';
 
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
+app.use((req, res, next) => {
+  req.body ??= {};
+  next();
+});
 
 app.get('/', (req, res) => {
   res.json({ message: 'Secure Notes API is running' });
@@ -22,6 +26,9 @@ app.use('/api/auth', authRoutes);
 app.use('/api/notes', noteRoutes);
 app.use('/api/users', userRuotes);
 app.use('/api/posts', postRoutes);
+
+app.use(notFound);
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 
