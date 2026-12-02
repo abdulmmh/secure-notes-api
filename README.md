@@ -3,7 +3,7 @@
 REST API for a note-taking platform with JWT authentication and role-based access control (user / admin).
 
 - **Live API:** https://secure-notes-api-n1c2.onrender.com
-- **Live site:** https://srnotes.netlify.app/.netlify.app
+- **Live site:** https://srnotes.netlify.app
 - **Frontend repo:** https://github.com/abdulmmh/secure-notes-frontend
 
 > The API is hosted on Render's free tier. After 15 minutes of inactivity it sleeps, so the first request can take 30-60 seconds.
