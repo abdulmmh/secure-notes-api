@@ -5,6 +5,9 @@ import mongoose from 'mongoose';
 import authRoutes from './routes/auth.js';
 import noteRoutes from './routes/notes.js';
 import userRuotes from './routes/users.js';
+import postRoutes from './routes/posts.js';
+
+
 
 const app = express();
 
@@ -18,6 +21,7 @@ app.get('/', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/notes', noteRoutes);
 app.use('/api/users', userRuotes);
+app.use('/api/posts', postRoutes);
 
 const PORT = process.env.PORT || 5000;
 

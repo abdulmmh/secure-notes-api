@@ -38,6 +38,43 @@ router.get('/', async (req, res) => {
   }
 });
 
+router.get('/group/interests', async (req, res) => {
+  try {
+    const { page, limit, skip } = getPaging(req);
+
+    const [result] = await User.aggregate([
+      { $match: { interests: { $exists: true, $ne: [] } } },
+      { $unwind: '$interests' },
+      {
+        $group: {
+          _id: '$interests',
+          count: { $sum: 1 },
+          users: { $push: { _id: '$_id', name: '$name', email: '$email' } },
+        },
+      },
+      { $sort: { _id: 1 } },
+      {
+        $facet: {
+          data: [{ $skip: skip }, { $limit: limit }],
+          meta: [{ $count: 'total' }],
+        },
+      },
+    ]);
+
+    const total = result.meta[0]?.total || 0;
+    res.json({
+      data: result.data.map((g) => ({ interest: g._id, count: g.count, users: g.users })),
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
 router.get('/:id', async (req, res) => {
   try {
     if (!checkId(req, res)) return;

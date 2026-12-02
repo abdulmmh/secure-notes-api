@@ -7,10 +7,8 @@ import Post from './models/Post.js';
 
 await mongoose.connect(process.env.MONGO_URI);
 
-// index গুলো Atlas এ নিশ্চিতভাবে তৈরি করা
 await Promise.all([User.syncIndexes(), Note.syncIndexes(), Post.syncIndexes()]);
 
-// পুরোনো ডেটা মুছে নতুন করে বসানো (শুধু ডেভেলপমেন্টের জন্য)
 await Promise.all([User.deleteMany({}), Note.deleteMany({}), Post.deleteMany({})]);
 
 const password = await bcrypt.hash('Password123', 10);
