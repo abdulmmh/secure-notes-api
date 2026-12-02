@@ -50,7 +50,7 @@ router.get('/user/:userId', async (req, res) => {
     });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: 'Server error' });
+    throw err;
   }
 });
 
@@ -62,7 +62,7 @@ router.post('/', async (req, res) => {
     res.status(201).json(post);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: 'Server error' });
+    throw err;
   }
 });
 
@@ -81,7 +81,7 @@ router.put('/:id', async (req, res) => {
     res.json(post);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: 'Server error' });
+    throw err;
   }
 });
 
@@ -95,7 +95,7 @@ router.delete('/:id', async (req, res) => {
     res.json({ message: 'Post deleted' });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: 'Server error' });
+    throw err;
   }
 });
 

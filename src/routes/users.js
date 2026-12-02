@@ -34,7 +34,7 @@ router.get('/', async (req, res) => {
     res.json({ data: users, page, limit, total, totalPages: Math.ceil(total / limit) });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: 'Server error' });
+    throw err;
   }
 });
 
@@ -71,7 +71,7 @@ router.get('/group/interests', async (req, res) => {
     });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: 'Server error' });
+    throw err;
   }
 });
 
@@ -83,7 +83,7 @@ router.get('/:id', async (req, res) => {
     res.json(user);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: 'Server error' });
+    throw err;
   }
 });
 
@@ -101,7 +101,7 @@ router.post('/', async (req, res) => {
     if (err.code === 11000) return res.status(409).json({ message: 'Email already in use' });
     if (err.name === 'ValidationError') return res.status(400).json({ message: err.message });
     console.error(err);
-    res.status(500).json({ message: 'Server error' });
+    throw err;
   }
 });
 
@@ -129,7 +129,7 @@ router.put('/:id', async (req, res) => {
     if (err.code === 11000) return res.status(409).json({ message: 'Email already in use' });
     if (err.name === 'ValidationError') return res.status(400).json({ message: err.message });
     console.error(err);
-    res.status(500).json({ message: 'Server error' });
+    throw err;
   }
 });
 
@@ -143,13 +143,13 @@ router.delete('/:id', async (req, res) => {
     if (!user) return res.status(404).json({ message: 'User not found' });
 
     await Promise.all([
-      Note.deleteMany({ owner: user._id }), 
-      Post.deleteMany({ author: user._id }), 
+      Note.deleteMany({ owner: user._id }),
+      Post.deleteMany({ author: user._id }),
     ]);
     res.json({ message: 'User and related data deleted' });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: 'Server error' });
+    throw err;
   }
 });
 

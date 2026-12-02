@@ -32,7 +32,7 @@ router.get('/', async (req, res) => {
 
     res.json({ data: notes, page, limit, total, totalPages: Math.ceil(total / limit) });
   } catch (err) {
-    res.status(500).json({ message: 'Server error' });
+    throw err;
   }
 });
 
@@ -51,7 +51,7 @@ router.get('/:id', async (req, res) => {
     }
     res.json(note);
   } catch (err) {
-    res.status(500).json({ message: 'Server error' });
+    throw err;
   }
 });
 
@@ -64,7 +64,7 @@ router.post('/', async (req, res) => {
     res.status(201).json(note);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: 'Server error' });
+    throw err;
   }
 });
 
@@ -82,7 +82,7 @@ router.put('/:id', async (req, res) => {
     if (!note) return res.status(404).json({ message: 'Note not found' });
     res.json(note);
   } catch (err) {
-    res.status(500).json({ message: 'Server error' });
+    throw err;
   }
 });
 
@@ -96,7 +96,7 @@ router.delete('/:id', async (req, res) => {
     if (!note) return res.status(404).json({ message: 'Note not found' });
     res.json({ message: 'Note deleted' });
   } catch (err) {
-    res.status(500).json({ message: 'Server error' });
+    throw err;
   }
 });
 

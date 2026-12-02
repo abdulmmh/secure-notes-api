@@ -28,7 +28,7 @@ router.post('/register', async (req, res) => {
     });
   } catch (err) {
     if (err.code === 11000) return res.status(409).json({ message: 'Email already in use' });
-    res.status(500).json({ message: 'Server error' });
+    throw err;
   }
 });
 
@@ -46,7 +46,7 @@ router.post('/login', async (req, res) => {
       user: { id: user._id, name: user.name, email: user.email, role: user.role },
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error' });
+    throw err;
   }
 });
 
