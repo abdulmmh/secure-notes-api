@@ -17,6 +17,7 @@ Node.js, Express 5, MongoDB with Mongoose, JWT (`jsonwebtoken`), password hashin
 | Role  | Can do                                                                                                                |
 | ----- | --------------------------------------------------------------------------------------------------------------------- |
 | user  | Create, update, delete and list **their own** notes. Write and manage their own posts.                                |
+| anyone (no login) | Read posts: the public feed of all posts (newest first) and any user's posts. Posts are public. |
 | admin | Everything a user can, plus: list **all** users and manage them (add, update, delete), and view **everyone's** notes. |
 
 ## Run locally
@@ -44,7 +45,7 @@ Demo accounts after seeding (password for all: `Password123`):
 
 ## API
 
-All routes except register and login need the header `Authorization: Bearer <token>`.
+All routes need the header `Authorization: Bearer <token>`, except register, login and the two public post routes (`GET /api/posts` and `GET /api/posts/user/:userId`).
 Every list endpoint is paginated with `?page=1&limit=10` (limit max 50).
 Errors are always JSON: `{ "message": "..." }`.
 
@@ -81,7 +82,8 @@ Errors are always JSON: `{ "message": "..." }`.
 
 | Method | Route                     | Notes                                                  |
 | ------ | ------------------------- | ------------------------------------------------------ |
-| GET    | `/api/posts/user/:userId` | posts of one user, visible to everyone (Aggregation 2) |
+| GET    | `/api/posts` | **public**: feed of all posts, newest first, paginated |
+| GET    | `/api/posts/user/:userId` | **public**: posts of one user (Aggregation 2) |
 | POST   | `/api/posts`              | title, body                                            |
 | PUT    | `/api/posts/:id`          | author only                                            |
 | DELETE | `/api/posts/:id`          | author only                                            |
@@ -93,11 +95,12 @@ Defined with `schema.index` in each model. Only indexes that a query needs:
 | Collection | Index                          | Used by                                            |
 | ---------- | ------------------------------ | -------------------------------------------------- |
 | users      | `{ email: 1 }` unique          | login lookup, unique email                         |
-| users      | `{ createdAt: -1 }`            | admin user list (sorted, paginated)                |
+| users      | `{ createdAt: -1 }`            | admin user list (sorted, paginated) |
 | users      | `{ interests: 1 }`             | `$match` stage of the interests aggregation        |
 | notes      | `{ owner: 1, createdAt: -1 }`  | a user's own note list (filter + sort)             |
 | notes      | `{ createdAt: -1 }`            | admin list of all notes (sort)                     |
 | posts      | `{ author: 1, createdAt: -1 }` | posts of one user inside `$lookup` (filter + sort) |
+| posts      | `{ createdAt: -1 }`            | public feed of all posts, newest first (sort) |
 
 GET-by-id reads (user, note, profile) use MongoDB's default `_id` index.
 

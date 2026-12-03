@@ -5,13 +5,32 @@ import Post from '../models/Post.js';
 import { protect } from '../middleware/auth.js';
 
 const router = Router();
-router.use(protect);
 
 const getPaging = (req) => {
   const page = Math.max(parseInt(req.query.page) || 1, 1);
   const limit = Math.min(Math.max(parseInt(req.query.limit) || 10, 1), 50);
   return { page, limit, skip: (page - 1) * limit };
 };
+
+// ---------- Public routes: posts are visible to everyone (no login needed) ----------
+
+// Public feed: all posts, newest first (social-media style), paginated.
+// Uses the posts { createdAt: -1 } index. Fetches limit + 1 to compute hasMore without a count query.
+router.get('/', async (req, res) => {
+  try {
+    const { page, limit, skip } = getPaging(req);
+    const posts = await Post.find()
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit + 1)
+      .populate('author', 'name')
+      .lean();
+    res.json({ data: posts.slice(0, limit), page, limit, hasMore: posts.length > limit });
+  } catch (err) {
+    console.error(err);
+    throw err;
+  }
+});
 
 router.get('/user/:userId', async (req, res) => {
   try {
@@ -53,6 +72,9 @@ router.get('/user/:userId', async (req, res) => {
     throw err;
   }
 });
+
+// ---------- Logged-in routes: only authenticated users can write posts ----------
+router.use(protect);
 
 router.post('/', async (req, res) => {
   try {
